@@ -124,7 +124,7 @@ Return the output as a JSON object in the following structure:
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "answer": "Correct option"
     }
-    // ...repeat for 20 total questions
+    // ...repeat for 10 total questions
   ]
 }
 

@@ -28,18 +28,18 @@ export const addCourse = asyncHandler(async (req, res, next) => {
        to the nature of the material. Make the arrangement appropriate to the way
         this subject is taught."
 `;
-  // const result = await chatBotService(prompt);
-  // console.log(result);
-  // let contentStructure =
-  //   result.response.candidates[0]?.content?.parts[0]?.text || "";
-  // contentStructure = cleanText(contentStructure);
+  const result = await chatBotService(prompt);
+  console.log(result);
+  let contentStructure =
+    result.response.candidates[0]?.content?.parts[0]?.text || "";
+  contentStructure = cleanText(contentStructure);
 
   const newCourse = await CourseModel.create({
     courseName,
     courseCode,
     domain,
     subdomain,
-    // contentStructure,
+    contentStructure,
     createdBy: req.authUser._id,
     level,
   });
@@ -184,6 +184,7 @@ export const getSyllabus = asyncHandler(async (req, res, next) => {
   successResponse({ res, message: "done", data: Syllabus });
 });
 
+
 export const createPlan = asyncHandler(async (req, res, next) => {
   const { courseId } = req.params;
   const { numberOfWeeks, lecsPerWeek } = req.body;
@@ -202,10 +203,9 @@ export const createPlan = asyncHandler(async (req, res, next) => {
   // return
   // res.json(topics)
   if (!syllabus) {
-    return next(new Error("syllabus not found", { cause: 404 }));
+    return next(new Error("syllabus not found, pls cteate syllabus first", { cause: 404 }));
   }
   const prompt = `You are a professional curriculum planner.
->>>>>>> eac5c93e1ade6a895f73a1f1cc6f426b84c90af2
 Your task is to create a structured and complete teaching plan for the course titled: [${course.courseName}].  
 The course syllabus is as follows: [${syllabus}]. Use the **exact subtopics in the same order** as provided.
 Generate a teaching plan covering **${numberOfWeeks} weeks**, with a balanced distribution of topics.  
@@ -345,6 +345,7 @@ export const createLessonContent = asyncHandler(async (req, res, next) => {
   const result = await chatBotService(prompt);
   console.log(result);
   const content = result.response.candidates[0]?.content?.parts[0]?.text || "";
+  
   const createdLesson = await LessonModel.create({
     courseId,
     content,
